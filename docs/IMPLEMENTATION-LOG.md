@@ -16,7 +16,7 @@
 ### Safety and implementation boundary
 - All nine backend agent implementations are deterministic sample rules, not LLM-based autonomous research or reasoning.
 - Sample incidents are synthetic.
-- Frontend investigation presentation is a UI preview; it does not call the Python agent API or an LLM provider yet.
+- The frontend invokes a Forge resolver for deterministic sample-mode investigations under the shared result envelope; it does not call the separate Python API or an LLM provider.
 - JSM resolver source is committed but app registration, deployment, installation, scopes validation and live retrieval have not been tested.
 - Approval in the frontend is explicitly demonstration-only. The backend sample approval endpoint is also not production RBAC.
 - Sample execution is simulation only. No JSM issue updates, external system writes or production remediation adapters are enabled.
