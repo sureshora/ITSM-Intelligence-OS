@@ -73,6 +73,10 @@ From frontend/forge-app, run npm install, npm run build, npm run lint and forge 
 
 The manifest still contains a placeholder app ID. Register the Forge app once, then deploy and install it on a JSM development site. See frontend/forge-app/README.md. Do not claim the live JSM connection is operational until deployment, installation, permissions and issue retrieval are validated in that site.
 
+## Build and test status
+
+GitHub Actions CI run 22 passed: 7 backend tests passed, the Vite production build succeeded, and ESLint passed. The CI run also reported 12 npm dependency vulnerabilities (7 moderate and 5 high), which require review before production. See the [CI run](https://github.com/sureshora/ITSM-Intelligence-OS/actions/runs/49694607803).
+
 ## Safety boundaries and known gaps
 
 - All included incident fixtures are synthetic.
