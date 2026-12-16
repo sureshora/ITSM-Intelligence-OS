@@ -2,98 +2,89 @@
 
 **Nine AI Auditors. One Governed ITSM Intelligence Platform.**
 
-ITSM Intelligence OS is a reusable, multi-agent platform for investigating IT operations, identifying evidence-backed problems, proposing corrective actions, obtaining human approval, executing approved changes through controlled adapters, and independently verifying outcomes.
+A reusable IT operations intelligence platform with nine specialist problem queues, one shared Agent Workbench, Jira Service Management intake, human-directed agent selection and a governed investigation lifecycle.
 
-The platform is designed around one consistent operator experience: every agent uses the same workbench and presents **Original Data → Findings → Proposed Remediation → Human Approval → Execution → Corrected Data → Difference → Verification → Audit History**.
+## Current implementation status
 
-> **Project status:** Early implementation. A documentation foundation, shared result schema and read-only FastAPI scaffold are committed. The Forge UI, specialist remediation logic, live integrations and end-to-end workflow remain under development.
+The repository now contains source implementations for all nine deterministic sample-mode auditors, nine synthetic incidents, a common result contract, sample approval-gated simulation, a React control-tower UI and a Forge resolver for read-only Jira issue retrieval.
 
-## Product principles
+**Important:** this is an implementation milestone, not a production release. LLM-based autonomous research/reasoning, live telemetry connectors, production authorization, durable run storage, real remediation adapters, independent post-action verification, JSM write-back, Forge registration/deployment and end-to-end validation remain outstanding. The frontend investigation/approval panels are demonstration previews and are not wired to the Python API.
 
-1. **Reusable agents:** specialized agents implement a shared contract and can run independently or under the orchestrator.
-2. **One workbench:** all nine agents use the same UI components and comparison experience.
-3. **Evidence before action:** findings include affected assets/records, evidence, confidence, severity, and rationale.
-4. **Human governance:** consequential changes require an authorized human approval before execution.
-5. **Safe execution:** use scoped credentials, allow-listed operations, preconditions, transactions where supported, and rollback/compensation plans.
-6. **Independent verification:** verify the actual post-change state; never infer success merely because an API or SQL statement returned without error.
-7. **Auditable history:** preserve original snapshots, proposed actions, approvals, execution evidence, differences, verification, and actor/time metadata.
-8. **Pluggable integrations:** Atlassian Forge/Jira Service Management is the initial hackathon integration; provider adapters keep the core portable.
+## Product interaction model
+
+- Jira Service Management remains the system of record for incidents.
+- The Forge app presents nine logical queues over the same JSM issue collection.
+- A human selects an incident and explicitly selects one of the nine agents.
+- The selected agent uses the common run contract and workbench lifecycle.
+- AI may investigate and recommend; consequential execution always requires an authorized human.
+- Sample execution is simulation only and never mutates an external source.
 
 ## Nine specialist agents
 
-| ID | Agent | Primary domain |
+| ID | Queue / agent | Domain evidence |
 |---|---|---|
-| AGENT-01 | Database Remediation | Data quality and approved database corrections |
-| AGENT-02 | Password & Identity Access Auditor | Authentication, accounts, roles, access and lockouts |
-| AGENT-03 | Application Performance Auditor | API latency, errors, transactions and service health |
-| AGENT-04 | Network Connectivity Auditor | DNS, reachability, packet loss and network alerts |
-| AGENT-05 | Email & Messaging Auditor | Delivery, SMTP, queues and domain configuration |
-| AGENT-06 | Infrastructure Capacity Auditor | CPU, memory, disk and capacity trends |
-| AGENT-07 | Security & Suspicious Login Auditor | Suspicious events, access anomalies and containment proposals |
-| AGENT-08 | Recurring Incident & Root Cause Auditor | Incident correlation, root cause and permanent corrective actions |
-| AGENT-09 | Employee Onboarding & IT Provisioning Auditor | Approved account, software, license and equipment provisioning |
+| AGENT-01 | Database Remediation Auditor | Query latency, connection utilization, deadlocks, data quality |
+| AGENT-02 | Password & Identity Access Auditor | Authentication failures, lockouts, MFA, account and role state |
+| AGENT-03 | Application Performance Auditor | p95 latency, error rates, traces, deployment correlation |
+| AGENT-04 | Network Connectivity Auditor | DNS, reachability, packet loss, routing and latency |
+| AGENT-05 | Email & Messaging Auditor | Mail queue depth, SMTP response, delivery failures, mailbox capacity |
+| AGENT-06 | Infrastructure Capacity Auditor | CPU, memory, disk and capacity headroom |
+| AGENT-07 | Security & Suspicious Login Auditor | Authentication anomalies, unfamiliar location, MFA and reputation signals |
+| AGENT-08 | Recurring Incident & Root Cause Auditor | Incident recurrence, related issues and change correlation |
+| AGENT-09 | Employee Onboarding & IT Provisioning Auditor | Identity, MFA, license, device, group and approval checklist |
 
-## Standard operator workflow
+All nine sample agents emit the same versioned Agent Run contract (schema 1.0.0). Results can carry baseline data, findings, evidence references, proposed actions, risk, preconditions, rollback and verification plans, approval state, execution state, post-state, differences and audit events.
 
-1. Select an agent and a connected or sample data source.
-2. Capture an immutable baseline snapshot (or a source-specific baseline for telemetry).
-3. Run investigation and review evidence-backed findings.
-4. Generate a remediation plan with exact proposed changes, risk, preconditions and rollback strategy.
-5. Submit each consequential action for human approval.
-6. Execute only approved, still-valid actions through a scoped adapter.
-7. Capture the actual post-execution state and calculate a field/metric-level difference.
-8. Run independent verification and record pass, fail or inconclusive status.
-9. Export and inspect the audit report.
+## Shared governed workflow
+
+1. Retrieve a JSM incident and preserve its issue key.
+2. Capture original data and relevant evidence.
+3. Investigate using the human-selected specialist agent.
+4. Produce evidence-backed findings and root-cause hypotheses.
+5. Discover and compare solution options.
+6. Create a proposed action with exact target, before/after, risk, preconditions, rollback and verification plan.
+7. Obtain authorized human approval bound to the exact proposal hash and target state.
+8. Revalidate approval and preconditions before execution.
+9. Execute only through an allow-listed, least-privilege adapter.
+10. Capture actual post-state and calculate differences.
+11. Independently verify and append the audit history.
 
 ## Repository layout
 
-```text
-frontend/
-  forge-app/              Atlassian Forge app and shared agent workbench
-backend/
-  app/                    Initial FastAPI service and agent registry
-  orchestrator/           Agent dispatch and workflow coordination
-  agents/                 Nine specialist agent packages
-  remediation/             Approval-gated action execution
-  verification/            Independent post-change checks
-  governance/              Policy, approvals and audit services
-shared/
-  schemas/                 Versioned contracts and JSON Schemas
-  comparison/              Shared before/after diff model
-  audit/                   Audit event conventions
-datasets/                  Synthetic, non-production demonstration data
-docs/                      Architecture, UI, security and delivery docs
-tests/                     Contract, unit and integration tests
-```
+- frontend/forge-app/ — Forge JSM queue page, Custom UI and Jira issue resolver.
+- backend/app/agents/ — deterministic sample investigation engine for nine domains.
+- backend/app/sample_data.py — nine synthetic incident fixtures and agent definitions.
+- backend/app/governance.py — in-memory sample approval and simulation lifecycle.
+- backend/app/main.py — FastAPI sample API.
+- shared/schemas/ — versioned shared agent result schema.
+- docs/ — architecture, governance, JSM flow, agent implementation and project status.
 
-## Technology direction
+## Local backend development
 
-- **Atlassian experience:** Forge app, with Jira Service Management and Rovo integration as the initial target.
-- **Frontend:** React-based shared Agent Workbench.
-- **Backend:** Python API and specialist agent services.
-- **Persistence:** PostgreSQL for application state, approvals, execution records and audit metadata.
-- **Contracts:** versioned JSON Schemas shared by every agent.
-- **Testing:** contract tests, deterministic synthetic fixtures, adapter tests and end-to-end workflow tests.
+From the backend directory, create a Python virtual environment, install requirements.txt, then run:
+- uvicorn app.main:app --reload --port 8000
+- pytest -q
 
-Specific framework and Forge module choices will be locked in the implementation phase after validating the current Atlassian platform requirements.
+The API exposes health, agent registry, nine sample incidents, sample investigation runs, sample approval/rejection and approval-gated simulated execution. In-memory state resets when the process restarts.
 
-## Safety boundaries
+## Forge development
 
-- No production database, identity directory, network device, mail system or infrastructure is modified by a demo run.
-- Sample mode uses synthetic datasets and simulated adapters.
-- Live adapters are disabled by default and require explicit configuration, least-privilege credentials and policy checks.
-- Human approval is mandatory for consequential actions. An agent cannot approve its own proposal.
-- Approval is bound to the exact action payload/version. If the target state changes or the proposal is modified, approval becomes stale and must be requested again.
-- Secrets must never be committed. Use environment variables or a managed secret store.
-- Logs and exports must redact credentials, tokens, personal data and other sensitive values.
+From frontend/forge-app, run npm install, npm run build, npm run lint and forge lint.
 
-## Local development
+The manifest still contains a placeholder app ID. Register the Forge app once, then deploy and install it on a JSM development site. See frontend/forge-app/README.md. Do not claim the live JSM connection is operational until deployment, installation, permissions and issue retrieval are validated in that site.
 
-The initial backend scaffold is in [backend/README.md](backend/README.md). It provides a read-only health endpoint, agent registry and capability endpoint. Its automated tests are authored but have not yet been run in a local environment. The Forge application scaffold and full workbench are the next implementation milestone.
+## Safety boundaries and known gaps
 
-## Project tracking
+- All included incident fixtures are synthetic.
+- The Python sample engine is deterministic rule-based logic, not an LLM.
+- The frontend currently provides a UI investigation preview and does not invoke the Python API.
+- The JSM resolver is read-only and runs as the signed-in Atlassian user.
+- Keyword categorization is a suggestion; unclassified issues remain visible and humans choose the agent.
+- Sample approval is not production RBAC. The frontend approval control is demonstration-only.
+- Sample simulation does not write to JSM or any external system.
+- Production requires authenticated approver identity, tenant isolation, durable storage, secret management, evidence connectors, LLM/tool policy, controlled adapters, independent verification and append-only audit retention.
 
-See [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for milestone acceptance criteria and verified status. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AGENT-CONTRACT.md](docs/AGENT-CONTRACT.md), [docs/WORKBENCH-UI-SPEC.md](docs/WORKBENCH-UI-SPEC.md) and [docs/SECURITY-GOVERNANCE.md](docs/SECURITY-GOVERNANCE.md).
+See docs/PROJECT-STATUS.md, docs/NINE-AGENT-IMPLEMENTATION.md, docs/JSM-DATA-FLOW.md and docs/SECURITY-GOVERNANCE.md.
 
 ## License
 
