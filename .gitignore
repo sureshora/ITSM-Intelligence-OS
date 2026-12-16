@@ -41,3 +41,6 @@ reports/generated/
 Thumbs.db
 .vscode/
 .idea/
+
+# Atlassian Forge local state
+.forge/
