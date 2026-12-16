@@ -30,3 +30,18 @@
 4. Register the Forge app once, deploy and install on a development JSM site.
 5. Verify issue retrieval using a test project and confirm all nine categories/unclassified behavior.
 6. Replace sample-only investigation with a provider-backed, tool-constrained reasoning layer and approved read-only evidence connectors before claiming AI autonomy.
+
+
+## 2026-12-15 — GitHub Actions validation
+
+### CI run 22
+- Commit: 3bc19bbddbabd5048b73bffb669ad5791f16e3b7
+- Workflow: ITSM Intelligence OS CI
+- Backend: PASS — 7 tests passed.
+- Frontend: PASS — Vite production build completed and ESLint completed successfully.
+- Run URL: https://github.com/sureshora/ITSM-Intelligence-OS/actions/runs/49694607803
+
+### Remaining cautions
+- npm install reported 12 dependency vulnerabilities (7 moderate, 5 high); review with npm audit before production release.
+- Forge CLI lint/manifest validation, app registration, deployment and JSM development-site retrieval have not yet been performed.
+- Passing CI validates the committed sample implementation and frontend build; it does not validate live Atlassian integration or production AI/remediation capabilities.
