@@ -1,13 +1,41 @@
 # Atlassian Forge App
 
-This directory will contain the Atlassian Forge application and React-based Agent Workbench.
+This directory contains the Atlassian-facing UI for ITSM Intelligence OS: a Custom UI React workbench embedded in Jira Service Management.
 
-Initial implementation requirements:
-- Validate the current Forge app/module format and supported UI framework against Atlassian's current documentation.
-- Integrate with Jira Service Management as the initial ITSM product.
-- Keep backend API calls behind a typed client and secure Forge resolver/API boundary.
-- Do not place backend secrets in frontend code or Forge static assets.
-- Implement one shared workbench driven by the versioned agent-result contract.
-- Clearly label sample data and simulated execution.
+## Requirements
+- Node.js supported by the installed Vite toolchain.
+- Latest Forge CLI: `npm install -g @forge/cli@latest`.
+- An Atlassian account and a development site or Forge demo site.
 
-The Forge manifest and runnable scaffold are added in the next implementation milestone after the module choice is validated.
+## Register this repository as a Forge app
+The manifest contains a placeholder app ID. From this directory:
+
+```bash
+npm install -g @forge/cli@latest
+forge login
+forge register
+```
+
+The `forge register` command registers the app and replaces the placeholder ID in `manifest.yml`. Do not run `forge register` again for an already registered app unless you intentionally want a new app ID; re-registering can disconnect existing environments and stored app data.
+
+## Build the Custom UI
+```bash
+cd static/agent-workbench
+npm install
+npm run build
+cd ../..
+forge lint
+forge deploy
+forge install --demo-site
+```
+
+If you already have a development site, use `forge install` and select it. Use `forge tunnel` during development.
+
+## Current implementation status
+- Interactive nine-agent directory and shared workbench navigation.
+- Overview, original-data, findings, remediation-plan, approval-state, corrected-data placeholder, before/after proposal comparison, verification placeholder and audit timeline.
+- All visible records and metrics are synthetic illustrative preview content.
+- Approval and execution are deliberately disabled in this static preview.
+- No Jira API calls, backend API integration, persistent storage or live remediation are implemented yet.
+
+The next milestone is to connect the UI to the versioned backend contract and replace illustrative metrics and rows with API-backed sample run data.
