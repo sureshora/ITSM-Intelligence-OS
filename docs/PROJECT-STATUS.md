@@ -8,11 +8,13 @@ This document is the source of truth for delivery status. A milestone is complet
 
 - [x] Public GitHub repository created.
 - [x] Empty repository confirmed before foundation commit.
-- [x] Product name, scope and nine-agent taxonomy documented.
-- [x] Shared workflow and governance principles documented.
-- [ ] Runnable backend scaffold.
-- [ ] Runnable Forge app scaffold.
-- [ ] Shared agent input/output schemas validated in tests.
+- [x] Product scope and nine-agent taxonomy documented.
+- [x] Architecture, shared agent contract, workbench UI and security model documented.
+- [x] Versioned agent-run JSON Schema added.
+- [x] Initial FastAPI backend scaffold added (health, agent registry, capability endpoints).
+- [x] Initial API tests authored.
+- [ ] Backend dependencies installed and tests executed in a local runtime.
+- [ ] Runnable Forge app scaffold and Atlassian module validation.
 - [ ] Shared Agent Workbench implemented.
 - [ ] Before/after comparison component implemented.
 - [ ] Database Remediation Agent implemented and tested against synthetic data.
@@ -26,14 +28,14 @@ This document is the source of truth for delivery status. A milestone is complet
 ## Delivery sequence
 
 ### M0 — Foundation
-Repository structure, architecture, shared contracts, UI specification, security model and project status.
+**Status: Documentation and initial contracts committed.** Repository structure, architecture, shared contracts, UI specification, security model and project status are in place.
 
-**Exit criteria:** all foundational documents are committed; contract design is internally consistent.
+Remaining acceptance: validate the shared schema with automated fixtures and agree on any required schema refinements.
 
 ### M1 — Runnable skeleton
-Python API, Forge app skeleton, configuration examples, health endpoint, local developer instructions and CI.
+**Status: Backend scaffold committed; Forge scaffold pending.** Python API, health endpoint, agent registry, capability endpoint, dependency manifests and initial tests are present.
 
-**Exit criteria:** backend starts locally; Forge app validates/builds using the documented supported CLI; no secrets are committed.
+Remaining acceptance: install dependencies, run tests, validate the API locally, and add/validate the Forge app using the current supported Atlassian tooling and module format.
 
 ### M2 — Shared agent contract and workbench
 Agent registry, run lifecycle, typed results, original snapshot view, findings, proposed actions, approval state, execution result, diff and verification views.
@@ -74,3 +76,7 @@ Authorization, tenant isolation, secrets handling, rate limits, audit retention,
 - Keep sample/demo data synthetic.
 - Do not connect live systems or enable real remediation without explicit configuration and approval.
 - Record test commands and results in the relevant milestone/PR.
+
+## Latest implementation record
+
+See [IMPLEMENTATION-LOG.md](IMPLEMENTATION-LOG.md). The initial backend tests have been authored but not yet executed; do not treat them as passing until run locally.
