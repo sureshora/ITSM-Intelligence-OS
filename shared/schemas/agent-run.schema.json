@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://itsm-intelligence-os.example/schemas/agent-run-1.0.0.json",
+  "title": "ITSM Intelligence OS Agent Run",
+  "description": "Shared result envelope consumed by all specialist agents and the Agent Workbench.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run", "agent", "source", "baseline", "findings", "proposed_actions", "approval", "execution", "post_state", "differences", "verification", "audit_events", "limitations"],
+  "properties": {
+    "contract_version": {"const": "1.0.0"},
+    "run": {
+      "type": "object",
+      "required": ["run_id", "status", "started_at", "mode"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["created", "ingesting", "baseline_captured", "investigating", "findings_ready", "plan_ready", "awaiting_approval", "approved", "rejected", "stale", "expired", "executing", "executed", "partial", "failed", "verifying", "verified", "verification_failed", "inconclusive", "cancelled", "closed"]},
+        "started_at": {"type": "string", "format": "date-time"},
+        "completed_at": {"type": ["string", "null"], "format": "date-time"},
+        "mode": {"enum": ["sample", "simulated", "live_approved"]},
+        "correlation_id": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "agent": {
+      "type": "object",
+      "required": ["agent_id", "name", "version"],
+      "properties": {
+        "agent_id": {"type": "string", "pattern": "^AGENT-[0-9]{2}$"},
+        "name": {"type": "string"},
+        "version": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "source": {"type": "object", "required": ["source_type", "display_name"], "properties": {"source_type": {"type": "string"}, "display_name": {"type": "string"}, "scope": {}, "mode": {"enum": ["sample", "simulated", "live"]}}, "additionalProperties": true},
+    "baseline": {"type": "object", "required": ["captured_at", "snapshot_ref"], "properties": {"captured_at": {"type": "string", "format": "date-time"}, "snapshot_ref": {"type": ["string", "null"]}, "integrity_hash": {"type": ["string", "null"]}, "schema": {}, "summary": {}}, "additionalProperties": true},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "proposed_actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+    "approval": {"type": "object", "required": ["required", "status"], "properties": {"required": {"type": "boolean"}, "status": {"enum": ["not_required", "pending", "approved", "rejected", "expired", "stale"]}, "approver_id": {"type": ["string", "null"]}, "decided_at": {"type": ["string", "null"], "format": "date-time"}, "proposal_hash": {"type": ["string", "null"]}, "expires_at": {"type": ["string", "null"], "format": "date-time"}, "rationale": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "execution": {"type": "object", "required": ["status", "actions"], "properties": {"status": {"enum": ["not_started", "blocked", "simulated", "running", "succeeded", "partial", "failed", "rolled_back"]}, "actions": {"type": "array", "items": {"type": "object"}}, "started_at": {"type": ["string", "null"], "format": "date-time"}, "completed_at": {"type": ["string", "null"], "format": "date-time"}}, "additionalProperties": true},
+    "post_state": {"type": ["object", "null"], "properties": {"captured_at": {"type": "string", "format": "date-time"}, "snapshot_ref": {"type": ["string", "null"]}, "integrity_hash": {"type": ["string", "null"]}, "summary": {}}, "additionalProperties": true},
+    "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}},
+    "verification": {"type": "object", "required": ["status", "checks"], "properties": {"status": {"enum": ["not_run", "passed", "failed", "partial", "inconclusive"]}, "checks": {"type": "array", "items": {"type": "object"}}, "verified_at": {"type": ["string", "null"], "format": "date-time"}, "verifier": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "audit_events": {"type": "array", "items": {"type": "object", "required": ["event_id", "event_type", "occurred_at"], "properties": {"event_id": {"type": "string"}, "event_type": {"type": "string"}, "occurred_at": {"type": "string", "format": "date-time"}, "actor_id": {"type": ["string", "null"]}, "details": {"type": "object"}}, "additionalProperties": true}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "finding": {"type": "object", "required": ["finding_id", "title", "severity", "description", "evidence_refs"], "properties": {"finding_id": {"type": "string"}, "title": {"type": "string"}, "severity": {"enum": ["critical", "high", "medium", "low", "info"]}, "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "description": {"type": "string"}, "affected_entities": {"type": "array"}, "evidence_refs": {"type": "array", "items": {"type": "string"}}, "root_cause": {"type": ["string", "null"]}, "impact": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "action": {"type": "object", "required": ["action_id", "finding_ids", "operation", "target", "risk", "preconditions", "verification_plan"], "properties": {"action_id": {"type": "string"}, "finding_ids": {"type": "array", "items": {"type": "string"}}, "operation": {"type": "string"}, "target": {"type": "object"}, "before": {}, "after": {}, "risk": {"enum": ["low", "moderate", "high", "critical"]}, "preconditions": {"type": "array", "items": {"type": "string"}}, "reversible": {"type": "boolean"}, "rollback_plan": {"type": ["string", "null"]}, "verification_plan": {"type": "array", "items": {"type": "string"}}, "proposal_hash": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "difference": {"type": "object", "required": ["entity_id", "path", "change_type", "verification_status"], "properties": {"entity_id": {"type": "string"}, "path": {"type": "string"}, "before": {}, "after": {}, "change_type": {"enum": ["changed", "added", "removed", "unchanged", "metric_delta", "state_transition"]}, "unit": {"type": ["string", "null"]}, "action_id": {"type": ["string", "null"]}, "verification_status": {"enum": ["passed", "failed", "pending", "not_applicable", "inconclusive"]}}, "additionalProperties": true}
+  }
+}
