@@ -18,6 +18,9 @@
 6. Resolver normalizes issue key, summary, description, status, priority, issue type, project, reporter and creation date.
 7. Resolver performs conservative keyword categorization. Unknown items are marked unclassified, never silently discarded.
 8. Frontend renders all incidents and nine category views. The operator selects the issue and the agent.
+9. The Workbench invokes the Forge sample investigation resolver for synthetic demo incidents. For live JSM issues, the resolver re-reads the ticket and returns ticket-level evidence only; live telemetry connectors are not configured.
+
+The JSM list resolver retrieves up to ten pages of 100 issues each. If more than 1,000 issues match, the response indicates truncation; narrow the query with a project key or add server-side pagination before production use.
 
 ## Classification safety
 
