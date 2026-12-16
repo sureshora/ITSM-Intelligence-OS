@@ -6,7 +6,7 @@ ITSM Intelligence OS is a reusable, multi-agent platform for investigating IT op
 
 The platform is designed around one consistent operator experience: every agent uses the same workbench and presents **Original Data → Findings → Proposed Remediation → Human Approval → Execution → Corrected Data → Difference → Verification → Audit History**.
 
-> **Project status:** Foundation phase. The repository is being established. An agent or integration must not be described as production-ready until it has been implemented, tested, and documented.
+> **Project status:** Early implementation. A documentation foundation, shared result schema and read-only FastAPI scaffold are committed. The Forge UI, specialist remediation logic, live integrations and end-to-end workflow remain under development.
 
 ## Product principles
 
@@ -41,7 +41,7 @@ The platform is designed around one consistent operator experience: every agent 
 4. Generate a remediation plan with exact proposed changes, risk, preconditions and rollback strategy.
 5. Submit each consequential action for human approval.
 6. Execute only approved, still-valid actions through a scoped adapter.
-7. capture the actual post-execution state and calculate a field/metric-level difference.
+7. Capture the actual post-execution state and calculate a field/metric-level difference.
 8. Run independent verification and record pass, fail or inconclusive status.
 9. Export and inspect the audit report.
 
@@ -51,9 +51,9 @@ The platform is designed around one consistent operator experience: every agent 
 frontend/
   forge-app/              Atlassian Forge app and shared agent workbench
 backend/
-  api/                    HTTP API and application composition
-  orchestrator/            Agent dispatch and workflow coordination
-  agents/                  Nine specialist agent packages
+  app/                    Initial FastAPI service and agent registry
+  orchestrator/           Agent dispatch and workflow coordination
+  agents/                 Nine specialist agent packages
   remediation/             Approval-gated action execution
   verification/            Independent post-change checks
   governance/              Policy, approvals and audit services
@@ -80,20 +80,20 @@ Specific framework and Forge module choices will be locked in the implementation
 ## Safety boundaries
 
 - No production database, identity directory, network device, mail system or infrastructure is modified by a demo run.
-- Sample mode uses synthetic datasets and a simulated or isolated adapter.
+- Sample mode uses synthetic datasets and simulated adapters.
 - Live adapters are disabled by default and require explicit configuration, least-privilege credentials and policy checks.
 - Human approval is mandatory for consequential actions. An agent cannot approve its own proposal.
 - Approval is bound to the exact action payload/version. If the target state changes or the proposal is modified, approval becomes stale and must be requested again.
 - Secrets must never be committed. Use environment variables or a managed secret store.
 - Logs and exports must redact credentials, tokens, personal data and other sensitive values.
 
-## Development status
-
-See [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for the implementation checklist and verified status. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AGENT-CONTRACT.md](docs/AGENT-CONTRACT.md), [docs/WORKBENCH-UI-SPEC.md](docs/WORKBENCH-UI-SPEC.md) and [docs/SECURITY-GOVERNANCE.md](docs/SECURITY-GOVERNANCE.md).
-
 ## Local development
 
-The first implementation milestone will add runnable backend and Forge application scaffolds, dependency lock/configuration, sample data, and automated tests. Until those files are present, this README describes the agreed architecture rather than claiming a runnable application.
+The initial backend scaffold is in [backend/README.md](backend/README.md). It provides a read-only health endpoint, agent registry and capability endpoint. Its automated tests are authored but have not yet been run in a local environment. The Forge application scaffold and full workbench are the next implementation milestone.
+
+## Project tracking
+
+See [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for milestone acceptance criteria and verified status. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AGENT-CONTRACT.md](docs/AGENT-CONTRACT.md), [docs/WORKBENCH-UI-SPEC.md](docs/WORKBENCH-UI-SPEC.md) and [docs/SECURITY-GOVERNANCE.md](docs/SECURITY-GOVERNANCE.md).
 
 ## License
 
