@@ -18,8 +18,8 @@ This document is the delivery source of truth. Source committed is not the same 
 - [x] Forge resolver sample investigation path added for all nine agent IDs using the shared result envelope.
 - [x] JSM issue keyword categorization added; unclassified incidents remain visible.
 - [x] Nine-agent and governance API tests authored.
-- [ ] Backend tests executed in a local runtime.
-- [ ] Frontend build and lint executed.
+- [x] Backend CI tests passed in GitHub Actions: 7 passed.
+- [x] Frontend production build and ESLint passed in GitHub Actions.
 - [ ] Forge CLI lint and manifest validation executed.
 - [ ] Forge app registered; placeholder app ID still needs replacement exactly once.
 - [ ] App deployed and installed in a JSM development site; live retrieval not yet demonstrated.
@@ -35,10 +35,10 @@ This document is the delivery source of truth. Source committed is not the same 
 **Source complete.** Product scope, architecture, shared contract, governance, documentation and repository layout are committed.
 
 ### M1 — Runnable skeleton
-**Source complete; validation pending.** FastAPI API, tests, React/Vite UI and Forge scaffold are committed. Local test/build and Forge CLI checks remain outstanding.
+**Backend and frontend CI passed.** GitHub Actions run 22 completed successfully: 7 backend tests passed; Vite production build and ESLint passed. Forge CLI manifest validation and Atlassian deployment remain outstanding.
 
 ### M2 — Shared queues and workbench
-**Source implemented; validation pending.** Nine logical queues, incident register, explicit human agent selection and common workbench tabs are committed. The JSM resolver source is present but must be validated in a registered development app.
+**Source implemented; frontend CI passed.** Nine logical queues, incident register, explicit human agent selection and common workbench tabs are committed. The JSM resolver source still requires Forge CLI validation and a registered development-site test.
 
 ### M3 — Nine-agent sample investigation
 **Source implemented; validation pending.** All nine agents have deterministic domain-specific sample checks, synthetic incidents, evidence-backed findings and proposed actions. This is not an LLM implementation or a live telemetry integration.
