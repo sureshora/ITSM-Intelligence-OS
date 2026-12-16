@@ -1,0 +1,43 @@
+name: ITSM Intelligence OS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Run backend tests
+        working-directory: backend
+        run: pytest -q
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Forge app dependencies
+        working-directory: frontend/forge-app
+        run: npm install
+      - name: Install Custom UI dependencies
+        working-directory: frontend/forge-app/static/agent-workbench
+        run: npm install
+      - name: Build Custom UI
+        working-directory: frontend/forge-app/static/agent-workbench
+        run: npm run build
+      - name: Lint Custom UI
+        working-directory: frontend/forge-app/static/agent-workbench
+        run: npm run lint
