@@ -1,6 +1,9 @@
+import reactPlugin from "eslint-plugin-react";
+
 export default [
   {
     files: ["src/**/*.{js,jsx}"],
+    plugins: { react: reactPlugin },
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -13,6 +16,7 @@ export default [
     },
     rules: {
       "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "react/jsx-uses-vars": "error",
     },
   },
 ];
