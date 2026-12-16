@@ -2,81 +2,66 @@
 
 Last updated: 2026-12-15
 
-This document is the source of truth for delivery status. A milestone is complete only when its acceptance checks have been run and evidence is recorded.
+This document is the delivery source of truth. Source committed is not the same as tested, deployed or production-ready.
 
 ## Current repository state
 
-- [x] Public GitHub repository created.
-- [x] Empty repository confirmed before foundation commit.
-- [x] Product scope and nine-agent taxonomy documented.
-- [x] Architecture, shared agent contract, workbench UI and security model documented.
-- [x] Versioned agent-run JSON Schema added.
-- [x] Initial FastAPI backend scaffold added (health, agent registry, capability endpoints).
-- [x] Initial API tests authored.
-- [ ] Backend dependencies installed and tests executed in a local runtime.
-- [x] Forge manifest and React/Vite Custom UI source scaffold committed; Forge registration/build/deploy validation pending.
-- [ ] Shared Agent Workbench implemented.
-- [ ] Before/after comparison component implemented.
-- [ ] Database Remediation Agent implemented and tested against synthetic data.
-- [ ] Approval, execution, verification and audit workflow integrated.
-- [ ] Jira Service Management integration implemented and tested.
-- [ ] Rovo capability implemented and tested, if selected for the submission.
-- [ ] Remaining eight agent adapters/agents implemented incrementally.
-- [ ] CI, security checks and deployment instructions completed.
-- [ ] End-to-end demo and submission evidence completed.
+- [x] Public repository and product foundation.
+- [x] Nine-agent taxonomy and shared versioned result schema 1.0.0.
+- [x] Nine specialist sample-mode investigation rules implemented in the Python backend.
+- [x] Nine synthetic incident fixtures, one for each specialist domain.
+- [x] Common run lifecycle, evidence findings, proposed actions and proposal hashing.
+- [x] Sample governance endpoints for approval/rejection and approval-gated simulation.
+- [x] Simulation explicitly records that no source system was mutated.
+- [x] React workbench updated with nine problem queues, incident register, human agent selection and shared investigation tabs.
+- [x] Forge resolver source added to retrieve Jira issues through the signed-in user's permissions.
+- [x] JSM issue keyword categorization added; unclassified incidents remain visible.
+- [x] Nine-agent and governance API tests authored.
+- [ ] Backend tests executed in a local runtime.
+- [ ] Frontend build and lint executed.
+- [ ] Forge CLI lint and manifest validation executed.
+- [ ] Forge app registered; placeholder app ID still needs replacement exactly once.
+- [ ] App deployed and installed in a JSM development site; live retrieval not yet demonstrated.
+- [ ] LLM provider and autonomous research/reasoning connected.
+- [ ] Domain-specific live telemetry connectors implemented.
+- [ ] Durable tenant-isolated run store and production RBAC/approval identity implemented.
+- [ ] Real remediation adapters, independent post-action verification and durable audit storage implemented.
+- [ ] JSM write-back and Rovo integration implemented and tested.
 
-## Delivery sequence
+## Delivery milestones
 
 ### M0 — Foundation
-**Status: Documentation and initial contracts committed.** Repository structure, architecture, shared contracts, UI specification, security model and project status are in place.
-
-Remaining acceptance: validate the shared schema with automated fixtures and agree on any required schema refinements.
+**Source complete.** Product scope, architecture, shared contract, governance, documentation and repository layout are committed.
 
 ### M1 — Runnable skeleton
-**Status: Source scaffolds committed; local validation pending.** Python API, health endpoint, agent registry, capability endpoint, dependency manifests, initial tests, Forge manifest and React/Vite Agent Workbench prototype are present.
+**Source complete; validation pending.** FastAPI API, tests, React/Vite UI and Forge scaffold are committed. Local test/build and Forge CLI checks remain outstanding.
 
-Remaining acceptance: install dependencies, run backend tests, validate the API locally, register the Forge app, build/lint the React UI, and deploy/install it on a development site.
+### M2 — Shared queues and workbench
+**Source implemented; validation pending.** Nine logical queues, incident register, explicit human agent selection and common workbench tabs are committed. The JSM resolver source is present but must be validated in a registered development app.
 
-### M2 — Shared agent contract and workbench
-Agent registry, run lifecycle, typed results, original snapshot view, findings, proposed actions, approval state, execution result, diff and verification views.
+### M3 — Nine-agent sample investigation
+**Source implemented; validation pending.** All nine agents have deterministic domain-specific sample checks, synthetic incidents, evidence-backed findings and proposed actions. This is not an LLM implementation or a live telemetry integration.
 
-**Exit criteria:** a fixture agent can render every workbench section from the shared contract.
+### M4 — Sample governance lifecycle
+**Source implemented; validation pending.** In-memory run storage, proposal hashing, human decision endpoints and approval-gated sample simulation are committed. Simulation never changes a source system. Production RBAC, durable storage and live adapters remain outstanding.
 
-### M3 — Database Remediation vertical slice
-Synthetic dataset, deterministic checks, proposal generation, approval binding, isolated execution, before/after comparison, independent verification and audit trail.
+### M5 — Atlassian integration
+**Partial source scaffold.** Forge resolver retrieves Jira issues using the current user's permissions and performs keyword classification. App registration, manifest validation, deployment, installation and a live-site demonstration remain outstanding.
 
-**Exit criteria:** automated tests prove no mutation occurs before approval; approved changes are visible in before/after/difference views; failed verification is reported honestly.
+### M6 — Production agent intelligence and connectors
+**Not complete.** LLM reasoning, agent tool research, domain telemetry and source-specific connectors remain to be implemented.
 
-### M4 — Atlassian integration
-Forge UI and required Atlassian product integration; Jira Service Management issue/context workflow. Rovo integration only when its actual module and permissions are validated.
+### M7 — Production governance and release
+**Not complete.** Durable tenant isolation, identity/RBAC, real approval binding, execution adapters, independent verification, immutable audit retention, security review, CI results and deployment evidence are required.
 
-**Exit criteria:** a reviewer can install the app and complete a demonstrated Atlassian-connected workflow.
+## Safety rules
 
-### M5 — Multi-agent correlation
-Orchestrator, shared evidence references, incident correlation and cross-agent handoffs. Start with Database, Application Performance and Root Cause agents.
+- Sample data is synthetic.
+- No live source mutation is enabled.
+- The sample approval API is not production authorization.
+- Do not label source-only implementation as tested.
+- Never permit an agent to approve its own proposal.
+- A live action must be bound to a proposal hash, target, preconditions, expiry and authorized approver.
+- A proposed value is never presented as corrected data before actual execution and post-state capture.
 
-**Exit criteria:** one end-to-end scenario demonstrates correlated evidence and a governed remediation.
-
-### M6 — Remaining specialist agents
-Identity, Network, Email, Infrastructure, Security and Provisioning agents, using the same contract and workbench.
-
-**Exit criteria:** each agent has a dataset/connector, documented scope, tests, findings, action policy and verification strategy. Mark unsupported live actions as recommendation-only.
-
-### M7 — Hardening and release
-Authorization, tenant isolation, secrets handling, rate limits, audit retention, observability, accessibility, CI, documentation and demo.
-
-**Exit criteria:** critical tests pass, known limitations are documented, deployment is reproducible and demo claims match actual implementation.
-
-## Working rules
-
-- Implement one vertical slice at a time; do not create nine shallow, disconnected demos.
-- Keep the shared contract backward-compatible through explicit schema versions.
-- Every agent must use the same workbench and lifecycle.
-- Never label a planned feature as implemented.
-- Keep sample/demo data synthetic.
-- Do not connect live systems or enable real remediation without explicit configuration and approval.
-- Record test commands and results in the relevant milestone/PR.
-
-## Latest implementation record
-
-See [IMPLEMENTATION-LOG.md](IMPLEMENTATION-LOG.md). The initial backend tests have been authored but not yet executed; do not treat them as passing until run locally.
+See IMPLEMENTATION-LOG.md, NINE-AGENT-IMPLEMENTATION.md and JSM-DATA-FLOW.md.
