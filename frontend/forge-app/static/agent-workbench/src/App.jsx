@@ -1,162 +1,69 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from 'react';
+import { invoke } from '@forge/bridge';
 
-const agents = [
-  { id: "AGENT-01", name: "Database Remediation", domain: "Data quality", status: "Foundation", icon: "DB", description: "Finds inconsistent, incomplete and invalid records; proposes governed data corrections." },
-  { id: "AGENT-02", name: "Identity & Access", domain: "Identity", status: "Planned", icon: "ID", description: "Audits account health, authentication, roles and access permissions." },
-  { id: "AGENT-03", name: "Application Performance", domain: "Applications", status: "Planned", icon: "AP", description: "Investigates API latency, errors, failed transactions and service bottlenecks." },
-  { id: "AGENT-04", name: "Network Connectivity", domain: "Network", status: "Planned", icon: "NW", description: "Checks reachability, DNS, packet loss and connectivity events." },
-  { id: "AGENT-05", name: "Email & Messaging", domain: "Messaging", status: "Planned", icon: "EM", description: "Investigates mail delivery, SMTP failures, queues and domain configuration." },
-  { id: "AGENT-06", name: "Infrastructure Capacity", domain: "Infrastructure", status: "Planned", icon: "IN", description: "Monitors CPU, memory, disk capacity and resource exhaustion." },
-  { id: "AGENT-07", name: "Security & Suspicious Login", domain: "Security", status: "Planned", icon: "SC", description: "Identifies suspicious authentication and access patterns for human review." },
-  { id: "AGENT-08", name: "Incident Root Cause", domain: "ITSM", status: "Planned", icon: "RC", description: "Correlates recurring incidents and builds evidence-backed root-cause hypotheses." },
-  { id: "AGENT-09", name: "Employee Provisioning", domain: "Workforce IT", status: "Planned", icon: "EP", description: "Audits onboarding tasks, accounts, licenses, software and equipment provisioning." },
+const agents=[
+{ id:'AGENT-01',slug:'database',name:'Database Remediation Auditor',category:'Database',icon:'DB',desc:'Query latency, connections, locks and data integrity.'},
+{ id:'AGENT-02',slug:'identity',name:'Password & Identity Access Auditor',category:'Identity & Access',icon:'ID',desc:'Authentication, account lockouts, roles and permissions.'},
+{ id:'AGENT-03',slug:'application',name:'Application Performance Auditor',category:'Application Performance',icon:'AP',desc:'Latency, errors, transactions and service bottlenecks.'},
+{ id:'AGENT-04',slug:'network',name:'Network Connectivity Auditor',category:'Network Connectivity',icon:'NW',desc:'Reachability, DNS, packet loss and routing.'},
+{ id:'AGENT-05',slug:'email',name:'Email & Messaging Auditor',category:'Email & Messaging',icon:'EM',desc:'Delivery failures, queues, SMTP and mailbox capacity.'},
+{ id:'AGENT-06',slug:'infrastructure',name:'Infrastructure Capacity Auditor',category:'Infrastructure Capacity',icon:'IN',desc:'CPU, memory, disk and resource exhaustion.'},
+{ id:'AGENT-07',slug:'security',name:'Security & Suspicious Login Auditor',category:'Security',icon:'SC',desc:'Suspicious authentication and access signals.'},
+{ id:'AGENT-08',slug:'root-cause',name:'Recurring Incident & Root Cause Auditor',category:'Recurring Incidents & Root Cause',icon:'RC',desc:'Recurring incident correlation and root-cause hypotheses.'},
+{ id:'AGENT-09',slug:'provisioning',name:'Employee Onboarding & IT Provisioning Auditor',category:'Employee Onboarding & IT Provisioning',icon:'EP',desc:'Accounts, licenses, access and equipment provisioning.'}
 ];
+const samples=[
+['DEMO-101','Customer database response time elevated','High','Database','Query latency 1850 ms; threshold 500 ms; connections 94/100; 7 deadlocks.'],
+['DEMO-102','Repeated account lockouts for finance user','High','Identity & Access','18 failed logins; account locked; MFA not enrolled; privileged account.'],
+['DEMO-103','Customer portal API latency and errors','High','Application Performance','p95 latency 2400 ms; error rate 8.4%; recent deployment.'],
+['DEMO-104','Branch office DNS resolution failures','High','Network Connectivity','DNS resolution failed; packet loss 12.5%; gateway reachable.'],
+['DEMO-105','Outbound email queue growing','Medium','Email & Messaging','Queue depth 4200; 86 delivery failures in one hour.'],
+['DEMO-106','Application host nearing resource limits','High','Infrastructure Capacity','CPU 93%; memory 91%; disk free 6%.'],
+['DEMO-107','Suspicious sign-in pattern detected','Critical','Security','Unfamiliar location; 32 failed logins; MFA missing.'],
+['DEMO-108','Recurring VPN disconnect incidents','Medium','Recurring Incidents & Root Cause','14 related incidents in seven days; no confirmed change correlation.'],
+['DEMO-109','New employee onboarding tasks incomplete','Medium','Employee Onboarding & IT Provisioning','MFA missing; device and required groups not assigned.']
+].map(([issue_key,summary,priority,category,description])=>({issue_key,summary,priority,category,description,status:'Open',source:'sample',category_slug:agents.find(a=>a.category===category)?.slug}));
+const tabs=['Overview','Original Data','Findings','Solution & Remediation','Approval','Corrected Data','Before & After','Verification','Audit History'];
 
-const tabs = ["Overview", "Original Data", "Findings", "Remediation Plan", "Approval", "Corrected Data", "Before & After", "Verification", "Audit History"];
-
-const sampleRows = [
-  { id: "CUST-0015", name: "John Smith", email: "john.gmail.com", afterEmail: "john@gmail.com", status: "Unknown", afterStatus: "Active", issue: "Malformed email; invalid status" },
-  { id: "CUST-0028", name: "Maria Garcia", email: "maria@example.com", afterEmail: "maria@example.com", status: "", afterStatus: "Active", issue: "Missing customer status" },
-  { id: "CUST-0042", name: "David Lee", email: "david.example.com", afterEmail: "david@example.com", status: "Active", afterStatus: "Active", issue: "Malformed email address" },
-  { id: "CUST-0061", name: "Aisha Patel", email: "aisha@example.com", afterEmail: "aisha@example.com", status: "Suspended", afterStatus: "Suspended", issue: "No correction required" },
-];
-
-function Icon({ children }) {
-  return <span className="agent-icon" aria-hidden="true">{children}</span>;
+export default function App(){
+const [view,setView]=useState('queues'),[issues,setIssues]=useState(samples),[source,setSource]=useState('SAMPLE DATA');
+const [projectKey,setProjectKey]=useState(''),[loading,setLoading]=useState(false),[message,setMessage]=useState('');
+const [category,setCategory]=useState('all'),[selectedKey,setSelectedKey]=useState('DEMO-101'),[agentId,setAgentId]=useState('AGENT-01');
+const [tab,setTab]=useState('Overview'),[run,setRun]=useState(null),[search,setSearch]=useState(''),[note,setNote]=useState(''),[approvalNote,setApprovalNote]=useState('');
+const [approvalState,setApprovalState]=useState('Not requested');
+const filtered=useMemo(()=>issues.filter(i=>(category==='all'||i.category_slug===category)&&[i.issue_key,i.summary,i.category,i.priority].join(' ').toLowerCase().includes(search.toLowerCase())),[issues,category,search]);
+const selected=issues.find(i=>i.issue_key===selectedKey)||filtered[0];
+const agent=agents.find(a=>a.id===agentId)||agents[0];
+const counts=agents.map(a=>({...a,count:issues.filter(i=>i.category_slug===a.slug).length}));
+async function fetchJsm(){setLoading(true);setMessage('');try{const r=await invoke('listJsmIssues',{projectKey});if(!r?.ok)throw Error(r?.message||'JSM search failed');setIssues(r.issues||[]);setSource('JIRA SERVICE MANAGEMENT');setSelectedKey(r.issues?.[0]?.issue_key||'');setCategory('all');setRun(null);setMessage((r.count||0)+' JSM issues retrieved. Unclassified items remain visible in All Incidents.');}catch(e){setMessage('JSM is not connected yet: '+(e?.message||String(e))+' Check Forge deployment, installation and permissions. Sample records remain available.');}finally{setLoading(false);}}
+function openIssue(issue){setSelectedKey(issue.issue_key);setAgentId(agents.find(a=>a.slug===issue.category_slug)?.id||'AGENT-01');setRun(null);setTab('Overview');setApprovalState('Not requested');setView('workbench');}
+function investigate(){if(!selected)return;const sample=selected.source==='sample';const now=new Date().toISOString();const finding={finding_id:'F-001',title:sample?agent.category+' condition requires investigation':'Ticket evidence captured; domain analysis pending',severity:(selected.priority||'medium').toLowerCase(),description:selected.description||selected.summary,evidence_refs:['JSM:'+selected.issue_key,'issue.summary','issue.description'],root_cause:sample?'Sample signal requires validation against source telemetry.':'Not established from ticket text alone.',impact:'Potential service disruption; validate scope and affected users.'};const action={action_id:'ACT-001',finding_ids:['F-001'],operation:'investigate_and_prepare_remediation',target:{issue_key:selected.issue_key,category:selected.category},before:{summary:selected.summary,status:selected.status},after:{proposal:'Prepare evidence-backed options for human review; no source change.'},risk:agentId==='AGENT-07'?'critical':'high',preconditions:['Confirm issue and target','Collect current telemetry','Validate scope and authorization'],reversible:false,rollback_plan:'Not applicable until a concrete action is designed.',verification_plan:['Re-read target state','Check success criteria','Capture independent evidence']};setRun({contract_version:'1.0.0',run:{run_id:'UI-'+Date.now(),status:'findings_ready',started_at:now,mode:sample?'sample':'read_only'},agent:{agent_id:agent.id,name:agent.name,version:'0.1.0'},source:{source_type:sample?'synthetic_sample':'jira_service_management',display_name:selected.issue_key,scope:{issue_key:selected.issue_key}},baseline:{captured_at:now,snapshot_ref:selected.issue_key,summary:{summary:selected.summary,description:selected.description,status:selected.status,priority:selected.priority,category:selected.category}},findings:[finding],proposed_actions:[action],approval:{required:true,status:'pending'},execution:{status:'not_started',actions:[]},post_state:null,differences:[],verification:{status:'not_run',checks:[]},audit_events:[{event_id:'EVT-001',event_type:'investigation_prepared',occurred_at:now,actor_id:'current-user',details:{issue_key:selected.issue_key,agent_id:agent.id}}],limitations:[sample?'Synthetic sample fixture; not a real incident.':'JSM ticket text only; telemetry and AI reasoning providers are not yet configured.','No source-system write or remediation was performed.']});setApprovalState('Awaiting authorized review');setTab('Findings');}
+function decide(approved){if(!approvalNote.trim()){setApprovalState('Enter a rationale first.');return;}setApprovalState(approved?'Approved in UI demonstration only':'Rejected in UI demonstration only');setRun(r=>({...r,approval:{...r.approval,status:approved?'approved':'rejected',rationale:approvalNote,approver_id:'demo-operator'}}));}
+const nav=[['queues','Nine Problem Queues'],['incidents','Incident Register'],['workbench','Agent Workbench'],['governance','Approval Centre'],['audit','Verification & Audit']];
+return <div className="shell"><aside className="sidebar"><div className="brand"><b>IO</b><span><strong>ITSM Intelligence OS</strong><small>NINE-AGENT CONTROL TOWER</small></span></div><div className="side-caption">WORKSPACE</div><div className="workspace">● IT Operations</div><nav>{nav.map(([id,label])=><button className={view===id?'active':''} key={id} onClick={()=>setView(id)}>{label}</button>)}</nav><div className="side-caption">SPECIALIST QUEUES · 09</div><div className="shortcuts">{counts.map(a=><button key={a.id} onClick={()=>{setCategory(a.slug);setView('incidents')}}><i>{a.icon}</i>{a.category}<b>{a.count}</b></button>)}</div><div className="side-foot"><b>{source}</b><small>{source==='SAMPLE DATA'?'Synthetic data · no live writes':'JSM read-only retrieval'}</small></div></aside>
+<main><header className="topbar">ITSM INTELLIGENCE <span>/</span> {nav.find(n=>n[0]===view)?.[1]}</header><div className="page">
+<section className="heading"><div><small>ENTERPRISE SERVICE MANAGEMENT · GOVERNED AI</small><h1>{view==='queues'?'Nine problem queues':view==='incidents'?'JSM incident register':view==='workbench'?'Agent investigation workbench':view==='governance'?'Human approval centre':'Verification & audit centre'}</h1><p>One incident source, nine specialist auditors, one common governance lifecycle.</p></div><div className="fetch"><input value={projectKey} onChange={e=>setProjectKey(e.target.value)} placeholder="Jira project key (optional)"/><button onClick={fetchJsm} disabled={loading}>{loading?'Fetching…':'Fetch JSM incidents ↻'}</button></div></section>
+<div className="metrics"><Metric v="09" l="SPECIALIST AGENTS"/><Metric v={issues.length} l="INCIDENTS LOADED"/><Metric v={counts.filter(a=>a.count>0).length} l="QUEUES WITH INCIDENTS"/><Metric v={run?.findings?.length||0} l="CURRENT FINDINGS"/></div>
+{message&&<div className="notice">{message}</div>}
+{view==='queues'&&<><div className="section-title"><h2>Nine problem queues</h2><small>Counts reflect loaded source</small></div><div className="queue-grid">{counts.map(a=><button className="queue-card" key={a.id} onClick={()=>{setCategory(a.slug);setView('incidents')}}><span>{a.icon} · {a.id}</span><h3>{a.category}</h3><p>{a.desc}</p><strong>{a.count} incidents →</strong></button>)}</div></>}
+{(view==='queues'||view==='incidents')&&<section className="panel"><div className="section-title"><div><h2>Incoming incidents</h2><p>Select an incident, then choose its AI auditor.</p></div><small>{filtered.length} shown</small></div><div className="toolbar"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search issue, summary, category…"/><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All nine queues</option>{agents.map(a=><option key={a.slug} value={a.slug}>{a.category}</option>)}</select></div><div className="issue-list">{filtered.map(i=><button key={i.issue_key} onClick={()=>openIssue(i)}><span><b>{i.issue_key}</b><small>{i.summary}</small></span><span>{i.category||'Unclassified'}</span><Priority value={i.priority}/><span>{i.status}</span><b>Open →</b></button>)}{!filtered.length&&<p className="empty">No incidents in this view.</p>}</div></section>}
+{view==='workbench'&&<section className="panel"><div className="section-title"><div><h2>Human-directed investigation</h2><p>Human selects the incident and explicitly assigns one of the nine agents.</p></div><span className="tag">{selected?.source==='jira'?'JSM · READ ONLY':'SAMPLE MODE'}</span></div><div className="select-grid"><label>INCIDENT<select value={selectedKey} onChange={e=>{setSelectedKey(e.target.value);setRun(null)}}>{issues.map(i=><option key={i.issue_key} value={i.issue_key}>{i.issue_key} — {i.summary}</option>)}</select></label><label>HUMAN-SELECTED AI AGENT<select value={agentId} onChange={e=>setAgentId(e.target.value)}>{agents.map(a=><option key={a.id} value={a.id}>{a.id} · {a.name}</option>)}</select></label></div>{selected&&<div className="issue-detail"><b>{selected.issue_key} · {selected.summary}</b><p>{selected.description}</p><small>{selected.category} · {selected.priority} · {selected.status}</small></div>}<div className="agent-choice"><b>{agent.icon}　{agent.name}</b><small>{agent.desc}</small></div><label className="note-label">INVESTIGATION INSTRUCTIONS (OPTIONAL)<textarea value={note} onChange={e=>setNote(e.target.value)} rows="2" placeholder="Add scope or symptoms…"/></label><button className="primary" disabled={!selected} onClick={investigate}>Start investigation →</button>{run&&<RunPanel run={run} tab={tab} setTab={setTab} approvalNote={approvalNote} setApprovalNote={setApprovalNote} approvalState={approvalState} decide={decide}/>}</section>}
+{view==='governance'&&<section className="panel"><div className="section-title"><div><h2>Approval queue</h2><p>Approval is illustrative only; production requires authenticated RBAC.</p></div><span className="tag">NO LIVE EXECUTION</span></div>{run?<><b>{run.run.run_id} · {run.agent.name}</b><p>{run.source.display_name} · {run.approval.status}</p><textarea value={approvalNote} onChange={e=>setApprovalNote(e.target.value)} placeholder="Approval or rejection rationale…"/><button className="primary" onClick={()=>decide(true)}>Approve (demo only)</button> <button className="secondary" onClick={()=>decide(false)}>Reject</button><p>{approvalState}</p></>:<p className="empty">Prepare an investigation to create a proposal for human review.</p>}</section>}
+{view==='audit'&&<section className="panel"><h2>Verification & audit history</h2>{run?<RunPanel run={run} tab={tab} setTab={setTab} approvalNote={approvalNote} setApprovalNote={setApprovalNote} approvalState={approvalState} decide={decide}/>:<p className="empty">No run selected. Start an investigation first.</p>}</section>}
+<footer>ITSM Intelligence OS · Shared nine-agent workbench <span>Sample/read-only preview · Live remediation disabled</span></footer>
+</div></main></div>;
 }
-
-function Metric({ label, value, note }) {
-  return <div className="metric-card"><span>{label}</span><strong>{value}</strong><small>{note}</small></div>;
-}
-
-function Status({ children, tone = "neutral" }) {
-  return <span className={`status status-${tone}`}>{children}</span>;
-}
-
-function App() {
-  const [selectedAgent, setSelectedAgent] = useState("AGENT-01");
-  const [activeTab, setActiveTab] = useState("Overview");
-  const [query, setQuery] = useState("");
-  const [showAllAgents, setShowAllAgents] = useState(false);
-  const agent = agents.find((item) => item.id === selectedAgent) ?? agents[0];
-  const filteredRows = useMemo(() => sampleRows.filter((row) => Object.values(row).join(" ").toLowerCase().includes(query.toLowerCase())), [query]);
-
-  const selectAgent = (id) => {
-    setSelectedAgent(id);
-    setActiveTab("Overview");
-  };
-
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">IO</div>
-          <div><b>ITSM Intelligence</b><small>OPERATIONS OS</small></div>
-        </div>
-        <div className="workspace-label">WORKSPACE</div>
-        <button className="workspace-switch"><span className="workspace-dot" /> Demo Enterprise <span className="chevron">⌄</span></button>
-        <nav className="main-nav" aria-label="Main navigation">
-          <button className="nav-item active"><span>▦</span> Overview</button>
-          <button className="nav-item"><span>◈</span> Agent Workbench</button>
-          <button className="nav-item"><span>◷</span> Run History</button>
-          <button className="nav-item"><span>✓</span> Approval Center <i>3</i></button>
-          <button className="nav-item"><span>▤</span> Incidents</button>
-          <button className="nav-item"><span>⌁</span> Audit & Reports</button>
-        </nav>
-        <div className="side-section">
-          <div className="side-heading">SPECIALIST AGENTS <span>09</span></div>
-          {agents.slice(0, showAllAgents ? 9 : 5).map((item) => (
-            <button key={item.id} className={`agent-nav ${selectedAgent === item.id ? "selected" : ""}`} onClick={() => selectAgent(item.id)}>
-              <Icon>{item.icon}</Icon><span>{item.name}</span>
-              <span className={`agent-state ${item.status === "Foundation" ? "ready" : ""}`} />
-            </button>
-          ))}
-          <button className="view-all" onClick={() => setShowAllAgents((value) => !value)}>{showAllAgents ? "Show fewer" : "View all 9 agents"} <span>→</span></button>
-        </div>
-        <div className="sidebar-bottom">
-          <div className="connection"><span className="connection-dot" /><div><b>Demo environment</b><small>Sample data only · no live writes</small></div></div>
-          <div className="user-profile"><div className="avatar">IT</div><div><b>IT Operations</b><small>Workspace operator</small></div><span>•••</span></div>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="topbar">
-          <div className="breadcrumb">Workspace <span>/</span> Agents <span>/</span> <b>{agent.name}</b></div>
-          <div className="top-actions"><span className="environment-pill"><i /> SAMPLE ENVIRONMENT</span><button className="icon-button" aria-label="Notifications">♧<em>2</em></button><div className="top-avatar">IT</div></div>
-        </header>
-
-        <div className="page-wrap">
-          <section className="welcome-row">
-            <div><div className="eyebrow">ENTERPRISE SERVICE INTELLIGENCE</div><h1>Operations overview</h1><p>Investigate issues, govern corrective actions and verify every outcome.</p></div>
-            <button className="secondary-button" onClick={() => setActiveTab("Audit History")}>↧ Export activity</button>
-          </section>
-
-          <section className="metrics-grid">
-            <Metric label="SPECIALIST AGENTS" value="09" note="One unified workbench" />
-            <Metric label="SAMPLE RECORDS" value="100" note="Database demo dataset" />
-            <Metric label="DETECTED FINDINGS" value="10" note="Illustrative demo results" />
-            <Metric label="VERIFIED CORRECTIONS" value="—" note="Awaiting approved execution" />
-          </section>
-
-          <section className="agent-banner">
-            <div className="agent-banner-icon"><Icon>{agent.icon}</Icon></div>
-            <div className="agent-banner-copy"><div className="agent-title-line"><span>{agent.id}</span><Status tone={agent.status === "Foundation" ? "success" : "neutral"}>{agent.status}</Status></div><h2>{agent.name}</h2><p>{agent.description}</p></div>
-            <button className="primary-button" onClick={() => setActiveTab("Findings")}>Open workbench <span>→</span></button>
-          </section>
-
-          <section className="workbench-card">
-            <div className="workbench-heading"><div><div className="eyebrow">AGENT WORKBENCH</div><h2>Investigation & remediation workspace</h2><p>Consistent review process across all nine specialist agents.</p></div><Status tone="info">DEMO PREVIEW</Status></div>
-            <div className="tab-bar" role="tablist" aria-label="Agent workbench sections">
-              {tabs.map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} className={activeTab === tab ? "tab active-tab" : "tab"} onClick={() => setActiveTab(tab)}>{tab}</button>)}
-            </div>
-
-            {activeTab === "Overview" && <div className="overview-panel">
-              <div className="overview-grid">
-                <div className="overview-block"><span className="block-label">RUN STATUS</span><div className="large-status"><Status tone="success">Investigation complete</Status></div><p>Sample analysis is ready for operator review. No source data has been modified.</p></div>
-                <div className="overview-block"><span className="block-label">DATA SOURCE</span><strong>customers_demo.sqlite</strong><p>100 synthetic customer records · 19 fields · Baseline preserved</p></div>
-                <div className="overview-block"><span className="block-label">GOVERNANCE</span><strong>Human approval required</strong><p>Proposed changes remain pending. Live execution is disabled.</p></div>
-              </div>
-              <div className="process-strip">{["Original snapshot", "AI findings", "Proposed actions", "Human approval", "Execution", "Verification"].map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><b>{step}</b>{index < 5 && <i>→</i>}</div>)}</div>
-              <div className="section-title-row"><h3>Recent findings</h3><button className="text-button" onClick={() => setActiveTab("Findings")}>View all findings →</button></div>
-              <FindingList />
-            </div>}
-
-            {activeTab === "Original Data" && <DataPanel title="Immutable original snapshot" subtitle="The baseline is preserved separately from any proposed or executed changes." rows={filteredRows} query={query} setQuery={setQuery} mode="before" />}
-            {activeTab === "Findings" && <div className="tab-content"><div className="section-title-row"><div><h3>AI investigation findings</h3><p>Evidence-backed issues identified in the sample dataset.</p></div><Status tone="warning">10 findings · sample</Status></div><FindingList detailed /></div>}
-            {activeTab === "Remediation Plan" && <div className="tab-content"><div className="section-title-row"><div><h3>Proposed remediation plan</h3><p>Review exact field-level changes before requesting approval.</p></div><Status tone="warning">Pending review</Status></div><DataPanel title="Proposed changes (illustrative)" subtitle="These values are proposals, not actual post-execution data." rows={filteredRows} query={query} setQuery={setQuery} mode="proposal" /></div>}
-            {activeTab === "Approval" && <div className="tab-content"><div className="approval-callout"><div className="approval-symbol">!</div><div><b>Human decision required</b><p>Consequential actions must be approved by an authorized operator. The agent cannot approve its own plan.</p></div></div><h3>Approval queue</h3><div className="approval-row"><div><b>PLAN-DB-0001 · Customer data normalization</b><p>10 proposed corrections · Sample mode · No live writes</p></div><Status tone="warning">Awaiting human review</Status></div><button className="disabled-button" disabled>Approval action unavailable in static preview</button></div>}
-            {activeTab === "Corrected Data" && <div className="tab-content"><div className="verification-empty"><div className="verification-icon">↔</div><h3>No corrected snapshot exists yet</h3><p>This section will display the actual data captured after an approved action executes. Proposed values are shown separately in Before & After. No action has executed in this preview.</p><Status tone="neutral">Post-state not captured</Status></div></div>}
-            {activeTab === "Before & After" && <ComparisonPanel rows={filteredRows} />}
-            {activeTab === "Verification" && <div className="tab-content"><div className="verification-empty"><div className="verification-icon">✓</div><h3>Verification has not run</h3><p>After an approved action executes, independent checks will compare the actual post-state with the expected outcome.</p><Status tone="neutral">Not verified</Status></div></div>}
-            {activeTab === "Audit History" && <div className="tab-content"><h3>Execution and audit timeline</h3><div className="timeline">{[["Baseline captured","Original synthetic dataset preserved"],["Investigation completed","Illustrative findings prepared for review"],["Remediation plan drafted","No action executed; approval not granted"]].map(([title, detail], i) => <div className="timeline-item" key={title}><span className="timeline-dot" /><div><b>{title}</b><p>{detail}</p><small>Demo event {String(i + 1).padStart(2, "0")}</small></div></div>)}</div></div>}
-          </section>
-          <footer className="page-footer"><span>ITSM Intelligence OS <b>·</b> Governed AI operations</span><span>Prototype UI · Synthetic data · No live remediation</span></footer>
-        </div>
-      </main>
-    </div>
-  );
-}
-
-function FindingList({ detailed = false }) {
-  const findings = [
-    ["Malformed customer email address", "CUST-0015, CUST-0042", "High", "warning"],
-    ["Customer status is missing or invalid", "CUST-0015, CUST-0028", "Medium", "info"],
-    ["Duplicate contact candidate requires review", "CUST-0077, CUST-0081", "Medium", "info"],
-  ];
-  return <div className="finding-list">{findings.map(([title, ids, severity, tone]) => <div className="finding-row" key={title}><span className={`severity-dot ${tone}`} /><div className="finding-copy"><b>{title}</b><small>{ids} · Evidence attached</small>{detailed && <p>Detected by deterministic sample validation. Review the affected records and proposed correction before approval.</p>}</div><Status tone={tone === "warning" ? "warning" : "info"}>{severity}</Status></div>)}</div>;
-}
-
-function DataPanel({ title, subtitle, rows, query, setQuery, mode }) {
-  const value = (row, field) => {
-    if (field === "email") return mode === "after" ? row.afterEmail : row.email;
-    if (field === "status") return mode === "after" ? row.afterStatus : row.status || "—";
-    return row[field] ?? "—";
-  };
-  return <div className="tab-content"><div className="section-title-row"><div><h3>{title}</h3><p>{subtitle}</p></div><span className="record-count">{rows.length} records shown</span></div><div className="table-toolbar"><input aria-label="Search records" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search record ID, name or value..." /><button className="secondary-button">Columns ▾</button><button className="secondary-button">Export CSV</button></div><div className="table-wrap"><table><thead><tr><th>RECORD ID</th><th>CUSTOMER</th><th>EMAIL</th><th>STATUS</th><th>DATA QUALITY</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td className="mono">{row.id}</td><td>{row.name}</td><td className={mode === "before" && row.email !== row.afterEmail ? "bad-value" : ""}>{value(row, "email")}</td><td>{value(row, "status")}</td><td><Status tone={row.email !== row.afterEmail || !row.status ? "warning" : "success"}>{row.email !== row.afterEmail || !row.status ? "Review" : "OK"}</Status></td></tr>)}</tbody></table></div><div className="table-foot">Showing illustrative records from the synthetic dataset. Full 100-row pagination will be connected to the backend dataset API.</div></div>;
-}
-
-function ComparisonPanel({ rows }) {
-  return <div className="tab-content"><div className="section-title-row"><div><h3>Before / After / Difference</h3><p>Proposed values are displayed separately from actual post-execution state.</p></div><Status tone="warning">Proposal preview</Status></div><div className="comparison-legend"><span><i className="legend-before" /> Original</span><span><i className="legend-after" /> Proposed after</span><span><i className="legend-change" /> Changed field</span></div><div className="table-wrap"><table className="comparison-table"><thead><tr><th>RECORD</th><th>FIELD</th><th>BEFORE</th><th>PROPOSED AFTER</th><th>DIFFERENCE</th></tr></thead><tbody>{rows.map((row) => <Fragment key={row.id}><tr><td className="mono">{row.id}</td><td>Email</td><td className="bad-value">{row.email}</td><td className="good-value">{row.afterEmail}</td><td><Status tone={row.email !== row.afterEmail ? "warning" : "success"}>{row.email !== row.afterEmail ? "Change proposed" : "No change"}</Status></td></tr><tr><td className="mono">{row.id}</td><td>Status</td><td>{row.status || "Empty"}</td><td className="good-value">{row.afterStatus}</td><td><Status tone={!row.status || row.status !== row.afterStatus ? "warning" : "success"}>{!row.status || row.status !== row.afterStatus ? "Change proposed" : "No change"}</Status></td></tr></Fragment>)}</tbody></table></div><div className="notice-box"><b>Important:</b> The right-hand column shows proposed values only. It becomes “Corrected Data” only after approved execution and independent verification.</div></div>;
-}
-
-export default App;
+function Metric({v,l}){return <div className="metric"><b>{v}</b><span>{l}</span></div>}
+function Priority({value}){let v=String(value||'Medium').toLowerCase();return <em className={'priority '+v}>{value||'Medium'}</em>}
+function RunPanel({run,tab,setTab,approvalNote,setApprovalNote,approvalState,decide}){return <div className="run"><h3>{run.run.run_id} · {run.agent.name}</h3><div className="tabs">{tabs.map(t=><button className={tab===t?'selected':''} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+{tab==='Overview'&&<Json data={{run:run.run,source:run.source,agent:run.agent,limitations:run.limitations}}/>}
+{tab==='Original Data'&&<Json data={run.baseline.summary}/>}
+{tab==='Findings'&&run.findings.map(f=><article key={f.finding_id}><b>{f.title}</b><Priority value={f.severity}/><p>{f.description}</p><small>Root cause: {f.root_cause}</small><small>Evidence: {f.evidence_refs.join(' · ')}</small></article>)}
+{tab==='Solution & Remediation'&&run.proposed_actions.map(a=><article key={a.action_id}><b>{a.operation}</b><p>Target: {JSON.stringify(a.target)}</p><p>Proposed: {JSON.stringify(a.after)}</p><small>Risk: {a.risk} · Preconditions: {a.preconditions.join('; ')}</small></article>)}
+{tab==='Approval'&&<div><p>Human approval is mandatory before any consequential action.</p><textarea value={approvalNote} onChange={e=>setApprovalNote(e.target.value)} placeholder="Approval or rejection rationale…"/><button className="primary" onClick={()=>decide(true)}>Approve (UI demo)</button> <button className="secondary" onClick={()=>decide(false)}>Reject</button><p>{approvalState}</p></div>}
+{tab==='Corrected Data'&&<p className="empty">No corrected snapshot exists. No action has executed.</p>}
+{tab==='Before & After'&&<div className="compare"><div><b>ORIGINAL</b><Json data={run.baseline.summary}/></div><div><b>PROPOSED (NOT EXECUTED)</b><Json data={run.proposed_actions}/></div></div>}
+{tab==='Verification'&&<p className="empty">Not run. Independent source-system checks are required after a real approved action.</p>}
+{tab==='Audit History'&&run.audit_events.map(e=><article key={e.event_id}><b>{e.event_type}</b><small>{e.occurred_at} · {e.actor_id}</small><Json data={e.details}/></article>)}
+</div>}
+function Json({data}){return <pre className="json">{JSON.stringify(data,null,2)}</pre>}
