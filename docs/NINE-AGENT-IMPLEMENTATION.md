@@ -41,7 +41,8 @@ A human selects an incident, reviews its original ticket data, chooses one of th
 - The common result envelope is versioned as schema 1.0.0.
 - Sample approval and simulated execution are implemented in an in-memory demonstration store. Simulation does not mutate a source system.
 - The Forge Custom UI includes nine queues, an incident register, explicit human agent selection, and common investigation tabs.
-- A Forge resolver fetches Jira issues through the authenticated user context and applies initial keyword categorization.
+- A Forge resolver fetches Jira issues through the authenticated user context, applies initial keyword categorization and runs deterministic sample investigations for all nine agents under the shared result envelope.
+- Live JSM issue intake is read-only; without domain telemetry connectors, the resolver records ticket evidence and explicitly reports that specialist analysis is incomplete.
 
 ## Not yet production-complete
 
