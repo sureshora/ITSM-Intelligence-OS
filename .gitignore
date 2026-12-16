@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Forge
+node_modules/
+.npm/
+.pnpm-store/
+dist/
+build/
+.next/
+.atlassian/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Local data and databases
+*.db
+*.sqlite
+*.sqlite3
+datasets/private/
+exports/
+reports/generated/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
