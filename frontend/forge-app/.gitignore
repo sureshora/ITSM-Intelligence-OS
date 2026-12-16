@@ -1,0 +1,8 @@
+.forge/
+node_modules/
+static/agent-workbench/node_modules/
+static/agent-workbench/build/
+static/agent-workbench/dist/
+.env
+.env.*
+!.env.example
