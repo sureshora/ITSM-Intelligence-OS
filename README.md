@@ -8,7 +8,7 @@ A reusable IT operations intelligence platform with nine specialist problem queu
 
 The repository now contains source implementations for all nine deterministic sample-mode auditors, nine synthetic incidents, a common result contract, sample approval-gated simulation, a React control-tower UI and a Forge resolver for read-only Jira issue retrieval.
 
-**Important:** this is an implementation milestone, not a production release. LLM-based autonomous research/reasoning, live telemetry connectors, production authorization, durable run storage, real remediation adapters, independent post-action verification, JSM write-back, Forge registration/deployment and end-to-end validation remain outstanding. The frontend investigation/approval panels are demonstration previews and are not wired to the Python API.
+**Important:** this is an implementation milestone, not a production release. LLM-based autonomous research/reasoning, live telemetry connectors, production authorization, durable run storage, real remediation adapters, independent post-action verification, JSM write-back, Forge registration/deployment and end-to-end validation remain outstanding. The Forge resolver runs deterministic sample investigations under the shared result contract; the frontend does not call the separate Python API. Neither implementation uses an LLM provider yet, and frontend approval controls remain demonstration-only.
 
 ## Product interaction model
 
