@@ -1,0 +1,35 @@
+"""Synthetic incident fixtures for all nine specialist queues. Never production data."""
+from copy import deepcopy
+
+AGENTS = [
+    {"agent_id":"AGENT-01","slug":"database","name":"Database Remediation Auditor","category":"Database","icon":"DB","description":"Investigates query latency, connection saturation, locks and data integrity."},
+    {"agent_id":"AGENT-02","slug":"identity","name":"Password & Identity Access Auditor","category":"Identity & Access","icon":"ID","description":"Investigates authentication failures, lockouts, role drift and access hygiene."},
+    {"agent_id":"AGENT-03","slug":"application","name":"Application Performance Auditor","category":"Application Performance","icon":"AP","description":"Investigates latency, error rates, failed transactions and service bottlenecks."},
+    {"agent_id":"AGENT-04","slug":"network","name":"Network Connectivity Auditor","category":"Network Connectivity","icon":"NW","description":"Investigates reachability, DNS, packet loss, routing and network latency."},
+    {"agent_id":"AGENT-05","slug":"email","name":"Email & Messaging Auditor","category":"Email & Messaging","icon":"EM","description":"Investigates delivery failures, queue depth, SMTP errors and mailbox capacity."},
+    {"agent_id":"AGENT-06","slug":"infrastructure","name":"Infrastructure Capacity Auditor","category":"Infrastructure Capacity","icon":"IN","description":"Investigates CPU, memory, disk, node health and resource exhaustion."},
+    {"agent_id":"AGENT-07","slug":"security","name":"Security & Suspicious Login Auditor","category":"Security","icon":"SC","description":"Reviews suspicious authentication and access signals for human security review."},
+    {"agent_id":"AGENT-08","slug":"root-cause","name":"Recurring Incident & Root Cause Auditor","category":"Recurring Incidents & Root Cause","icon":"RC","description":"Correlates recurring incidents and produces evidence-backed root-cause hypotheses."},
+    {"agent_id":"AGENT-09","slug":"provisioning","name":"Employee Onboarding & IT Provisioning Auditor","category":"Employee Onboarding & Provisioning","icon":"EP","description":"Audits onboarding tasks, accounts, licenses, software and equipment provisioning."},
+]
+
+SAMPLE_INCIDENTS = [
+    {"issue_key":"DEMO-101","summary":"Customer database response time elevated","description":"Users report slow database-backed screens. Review query latency and connection pool utilization.","priority":"High","status":"Open","category":"Database","agent_id":"AGENT-01","service":"Customer Database","reporter":"IT Operations","created":"2026-12-15T09:10:00Z","original_data":{"query_latency_ms":1850,"latency_threshold_ms":500,"connections_used":94,"connections_max":100,"deadlocks_1h":7}},
+    {"issue_key":"DEMO-102","summary":"Repeated account lockouts for finance user","description":"Authentication logs show repeated failures and a locked account. Confirm identity signals before any access change.","priority":"High","status":"Open","category":"Identity & Access","agent_id":"AGENT-02","service":"Corporate Identity","reporter":"Service Desk","created":"2026-12-15T09:22:00Z","original_data":{"failed_logins_15m":18,"lockout":True,"mfa_enrolled":False,"privileged":True}},
+    {"issue_key":"DEMO-103","summary":"Customer portal API latency and errors","description":"Portal API response times and 5xx responses increased after a release.","priority":"High","status":"Open","category":"Application Performance","agent_id":"AGENT-03","service":"Customer Portal","reporter":"Application Support","created":"2026-12-15T09:35:00Z","original_data":{"p95_latency_ms":2400,"latency_threshold_ms":800,"error_rate_pct":8.4,"error_threshold_pct":1.0,"deployment_recent":True}},
+    {"issue_key":"DEMO-104","summary":"Branch office DNS resolution failures","description":"Users at one branch cannot reliably resolve internal application hostnames.","priority":"High","status":"Open","category":"Network Connectivity","agent_id":"AGENT-04","service":"Branch Network","reporter":"Network Operations","created":"2026-12-15T09:44:00Z","original_data":{"dns_resolution_success":False,"packet_loss_pct":12.5,"packet_loss_threshold_pct":1.0,"gateway_reachable":True}},
+    {"issue_key":"DEMO-105","summary":"Outbound email queue growing","description":"Outbound messages are delayed and the mail queue is above its normal operating level.","priority":"Medium","status":"Open","category":"Email & Messaging","agent_id":"AGENT-05","service":"Mail Gateway","reporter":"Messaging Support","created":"2026-12-15T10:02:00Z","original_data":{"queue_depth":4200,"queue_threshold":500,"delivery_failures_1h":86,"smtp_reachable":True,"mailbox_usage_pct":72}},
+    {"issue_key":"DEMO-106","summary":"Application host nearing resource limits","description":"Compute node resource utilization is elevated and disk headroom is low.","priority":"High","status":"Open","category":"Infrastructure Capacity","agent_id":"AGENT-06","service":"Application Compute","reporter":"Infrastructure Operations","created":"2026-12-15T10:15:00Z","original_data":{"cpu_pct":93,"memory_pct":91,"disk_free_pct":6,"cpu_threshold_pct":80,"memory_threshold_pct":85,"disk_min_free_pct":15}},
+    {"issue_key":"DEMO-107","summary":"Suspicious sign-in pattern detected","description":"Authentication telemetry shows unfamiliar geography, repeated failures and missing MFA enrollment.","priority":"Critical","status":"Open","category":"Security","agent_id":"AGENT-07","service":"Identity Security","reporter":"Security Monitoring","created":"2026-12-15T10:28:00Z","original_data":{"unfamiliar_location":True,"failed_logins_15m":32,"mfa_enrolled":False,"successful_login_after_failures":True,"source_ip_reputation":"unknown"}},
+    {"issue_key":"DEMO-108","summary":"Recurring VPN disconnect incidents","description":"Multiple related VPN incidents have been raised against the same service during the last week.","priority":"Medium","status":"Open","category":"Recurring Incidents & Root Cause","agent_id":"AGENT-08","service":"Remote Access VPN","reporter":"Problem Management","created":"2026-12-15T10:41:00Z","original_data":{"recurrence_count_7d":14,"recurrence_threshold_7d":3,"related_incident_keys":["DEMO-044","DEMO-061","DEMO-079"],"common_service":"Remote Access VPN","change_correlation_found":False}},
+    {"issue_key":"DEMO-109","summary":"New employee onboarding tasks incomplete","description":"New starter is due to join. Required account, license, device and access tasks are not all complete.","priority":"Medium","status":"Open","category":"Employee Onboarding & IT Provisioning","agent_id":"AGENT-09","service":"Employee IT Provisioning","reporter":"HR Operations","created":"2026-12-15T10:55:00Z","original_data":{"identity_account_created":True,"mfa_enrolled":False,"email_license_assigned":True,"device_assigned":False,"required_groups_assigned":False,"manager_approval_recorded":True}},
+]
+
+def list_sample_incidents():
+    return deepcopy(SAMPLE_INCIDENTS)
+
+def get_sample_incident(issue_key: str):
+    for incident in SAMPLE_INCIDENTS:
+        if incident["issue_key"] == issue_key:
+            return deepcopy(incident)
+    return None
