@@ -15,6 +15,7 @@ This document is the delivery source of truth. Source committed is not the same 
 - [x] Simulation explicitly records that no source system was mutated.
 - [x] React workbench updated with nine problem queues, incident register, human agent selection and shared investigation tabs.
 - [x] Forge resolver source added to retrieve Jira issues through the signed-in user's permissions.
+- [x] Forge resolver sample investigation path added for all nine agent IDs using the shared result envelope.
 - [x] JSM issue keyword categorization added; unclassified incidents remain visible.
 - [x] Nine-agent and governance API tests authored.
 - [ ] Backend tests executed in a local runtime.
