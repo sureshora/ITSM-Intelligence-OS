@@ -66,15 +66,26 @@ function inferCategory(issue) {
 resolver.define('listJsmIssues', async ({ payload }) => {
   const projectKey = String(payload?.projectKey || '').trim().toUpperCase();
   const jql = projectKey ? 'project = "' + projectKey.replace(/"/g, '') + '" ORDER BY created DESC' : 'ORDER BY created DESC';
-  const url = '/rest/api/3/search/jql?jql=' + encodeURIComponent(jql) +
-    '&maxResults=100&fields=summary,description,status,priority,issuetype,created,reporter,assignee,labels,project';
-  const response = await api.asUser().requestJira(url);
-  if (!response.ok) {
-    const detail = await response.text();
-    return { ok: false, message: 'Jira search failed (' + response.status + '): ' + detail.slice(0, 500), issues: [] };
-  }
-  const body = await response.json();
-  const issues = (body.issues || []).map((issue) => {
+  const collected = [];
+  let nextPageToken = null;
+  let pageCount = 0;
+  do {
+    const tokenPart = nextPageToken ? '&nextPageToken=' + encodeURIComponent(nextPageToken) : '';
+    const url = '/rest/api/3/search/jql?jql=' + encodeURIComponent(jql) +
+      '&maxResults=100&fields=summary,description,status,priority,issuetype,created,reporter,assignee,labels,project' + tokenPart;
+    const response = await api.asUser().requestJira(url);
+    if (!response.ok) {
+      const detail = await response.text();
+      return { ok: false, message: 'Jira search failed (' + response.status + '): ' + detail.slice(0, 500), issues: [] };
+    }
+    const body = await response.json();
+    collected.push(...(body.issues || []));
+    nextPageToken = body.nextPageToken || null;
+    pageCount += 1;
+  } while (nextPageToken && pageCount < 10);
+
+  const categoryLabels = { database: 'Database', identity: 'Identity & Access', application: 'Application Performance', network: 'Network Connectivity', email: 'Email & Messaging', infrastructure: 'Infrastructure Capacity', security: 'Security', 'root-cause': 'Recurring Incidents & Root Cause', provisioning: 'Employee Onboarding & IT Provisioning' };
+  const issues = collected.map((issue) => {
     const categorySlug = inferCategory(issue);
     return {
       issue_key: issue.key,
@@ -91,7 +102,7 @@ resolver.define('listJsmIssues', async ({ payload }) => {
       source: 'jira'
     };
   });
-  return { ok: true, count: issues.length, issues, projectKey: projectKey || null };
+  return { ok: true, count: issues.length, issues, projectKey: projectKey || null, truncated: Boolean(nextPageToken), pages_loaded: pageCount };
 });
 
 resolver.define('runSampleInvestigation', async ({ payload }) => {
