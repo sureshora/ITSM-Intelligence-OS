@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import api, { route } from '@forge/api';
+import api from '@forge/api';
 
 const resolver = new Resolver();
 
@@ -24,11 +24,9 @@ function inferCategory(issue) {
 resolver.define('listJsmIssues', async ({ payload }) => {
   const projectKey = String(payload?.projectKey || '').trim().toUpperCase();
   const jql = projectKey ? 'project = "' + projectKey.replace(/"/g, '') + '" ORDER BY created DESC' : 'ORDER BY created DESC';
-  const jiraRoute = route(
-    ['/rest/api/3/search?jql=', '&maxResults=100&fields=summary,description,status,priority,issuetype,created,reporter,assignee,labels,project'],
-    encodeURIComponent(jql)
-  );
-  const response = await api.asUser().requestJira(jiraRoute);
+  const url = '/rest/api/3/search/jql?jql=' + encodeURIComponent(jql) +
+    '&maxResults=100&fields=summary,description,status,priority,issuetype,created,reporter,assignee,labels,project';
+  const response = await api.asUser().requestJira(url);
   if (!response.ok) {
     const detail = await response.text();
     return { ok: false, message: 'Jira search failed (' + response.status + '): ' + detail.slice(0, 500), issues: [] };
