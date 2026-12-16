@@ -1,41 +1,52 @@
 # Atlassian Forge App
 
-This directory contains the Atlassian-facing UI for ITSM Intelligence OS: a Custom UI React workbench embedded in Jira Service Management.
+This directory contains the Jira Service Management Custom UI queue page and Forge resolver for ITSM Intelligence OS.
+
+## Current source capabilities
+
+- Nine problem queue views over one incident collection.
+- Sample incident register for all nine domains.
+- Human selection of an incident and one of the nine specialist agents.
+- Common Agent Workbench tabs for baseline, findings, remediation proposal, approval, post-state, comparison, verification and audit.
+- Read-only Jira issue retrieval resolver using the current Atlassian user's permissions.
+- Conservative keyword categorization; unknown issues remain in All Incidents.
 
 ## Requirements
-- Node.js supported by the installed Vite toolchain.
-- Latest Forge CLI: `npm install -g @forge/cli@latest`.
-- An Atlassian account and a development site or Forge demo site.
 
-## Register this repository as a Forge app
-The manifest contains a placeholder app ID. From this directory:
+- Node.js supported by the current Forge CLI and Vite versions.
+- Forge CLI: npm install -g @forge/cli@latest.
+- Atlassian account and JSM development site.
 
-```bash
-npm install -g @forge/cli@latest
-forge login
-forge register
-```
+## Local build
 
-The `forge register` command registers the app and replaces the placeholder ID in `manifest.yml`. Do not run `forge register` again for an already registered app unless you intentionally want a new app ID; re-registering can disconnect existing environments and stored app data.
+From this directory:
 
-## Build the Custom UI
-```bash
-cd static/agent-workbench
+\`\`\`bash
 npm install
 npm run build
-cd ../..
+npm run lint
 forge lint
+\`\`\`
+
+## Register and deploy
+
+The manifest currently contains a placeholder app ID. From this directory:
+
+\`\`\`bash
+forge login
+forge register
 forge deploy
-forge install --demo-site
-```
+forge install
+\`\`\`
 
-If you already have a development site, use `forge install` and select it. Use `forge tunnel` during development.
+Run forge register exactly once for this app. It replaces the placeholder app ID. Do not re-register an existing app to troubleshoot deployment.
 
-## Current implementation status
-- Interactive nine-agent directory and shared workbench navigation.
-- Overview, original-data, findings, remediation-plan, approval-state, corrected-data placeholder, before/after proposal comparison, verification placeholder and audit timeline.
-- All visible records and metrics are synthetic illustrative preview content.
-- Approval and execution are deliberately disabled in this static preview.
-- No Jira API calls, backend API integration, persistent storage or live remediation are implemented yet.
+After install, open the JSM service project and locate the app queue page under the project queue Apps area, according to the installed module placement.
 
-The next milestone is to connect the UI to the versioned backend contract and replace illustrative metrics and rows with API-backed sample run data.
+## JSM retrieval
+
+Open the app and use Fetch JSM Incidents. A Jira project key may be supplied to limit the query; leave it blank to query issues visible to the current user. The resolver uses the signed-in user's Jira permissions and returns normalized issue summaries. Validate the exact API endpoint, scopes and issue visibility in the target development site.
+
+## Limitations
+
+The UI investigation output is currently a sample/read-only preview, not a live AI run. The Python sample API separately implements deterministic sample rules for all nine agents. The UI does not yet invoke that API. No LLM provider, live telemetry connectors, approval authorization, JSM write-back or live remediation is enabled. Frontend approval controls are demonstration-only and must not be used to authorize real changes.
