@@ -3,9 +3,20 @@ import api from '@forge/api';
 
 const resolver = new Resolver();
 
+function toPlainText(value) {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.map(toPlainText).join(' ');
+  if (typeof value === 'object') {
+    if (typeof value.text === 'string') return value.text;
+    return toPlainText(value.content || value.children || []);
+  }
+  return String(value);
+}
+
 function inferCategory(issue) {
   const labels = (issue.fields?.labels || []).map((value) => String(value).toLowerCase()).join(' ');
-  const text = [issue.fields?.summary, issue.fields?.description, labels].join(' ').toLowerCase();
+  const text = [issue.fields?.summary, toPlainText(issue.fields?.description), labels].join(' ').toLowerCase();
   const rules = [
     ['database', ['database','sql','query','deadlock','postgres','mysql']],
     ['identity', ['password','login','lockout','identity','account','permission','access']],
@@ -35,7 +46,7 @@ resolver.define('listJsmIssues', async ({ payload }) => {
   const issues = (body.issues || []).map((issue) => ({
     issue_key: issue.key,
     summary: issue.fields?.summary || '(No summary)',
-    description: typeof issue.fields?.description === 'string' ? issue.fields.description : JSON.stringify(issue.fields?.description || ''),
+    description: toPlainText(issue.fields?.description),
     status: issue.fields?.status?.name || 'Unknown',
     priority: issue.fields?.priority?.name || 'Unprioritized',
     issue_type: issue.fields?.issuetype?.name || 'Issue',
