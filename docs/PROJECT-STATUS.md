@@ -14,7 +14,7 @@ This document is the source of truth for delivery status. A milestone is complet
 - [x] Initial FastAPI backend scaffold added (health, agent registry, capability endpoints).
 - [x] Initial API tests authored.
 - [ ] Backend dependencies installed and tests executed in a local runtime.
-- [ ] Runnable Forge app scaffold and Atlassian module validation.
+- [x] Forge manifest and React/Vite Custom UI source scaffold committed; Forge registration/build/deploy validation pending.
 - [ ] Shared Agent Workbench implemented.
 - [ ] Before/after comparison component implemented.
 - [ ] Database Remediation Agent implemented and tested against synthetic data.
@@ -33,9 +33,9 @@ This document is the source of truth for delivery status. A milestone is complet
 Remaining acceptance: validate the shared schema with automated fixtures and agree on any required schema refinements.
 
 ### M1 — Runnable skeleton
-**Status: Backend scaffold committed; Forge scaffold pending.** Python API, health endpoint, agent registry, capability endpoint, dependency manifests and initial tests are present.
+**Status: Source scaffolds committed; local validation pending.** Python API, health endpoint, agent registry, capability endpoint, dependency manifests, initial tests, Forge manifest and React/Vite Agent Workbench prototype are present.
 
-Remaining acceptance: install dependencies, run tests, validate the API locally, and add/validate the Forge app using the current supported Atlassian tooling and module format.
+Remaining acceptance: install dependencies, run backend tests, validate the API locally, register the Forge app, build/lint the React UI, and deploy/install it on a development site.
 
 ### M2 — Shared agent contract and workbench
 Agent registry, run lifecycle, typed results, original snapshot view, findings, proposed actions, approval state, execution result, diff and verification views.
