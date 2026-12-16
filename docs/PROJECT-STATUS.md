@@ -1,6 +1,6 @@
 # Project Status and Delivery Milestones
 
-Last updated: 2026-12-16
+Last updated: 2026-12-15
 
 This document is the source of truth for delivery status. A milestone is complete only when its acceptance checks have been run and evidence is recorded.
 
