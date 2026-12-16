@@ -1,6 +1,6 @@
 # Implementation Log
 
-## 2026-12-16 — Foundation, backend scaffold and Forge UI prototype
+## 2026-12-15 — Foundation, backend scaffold and Forge UI prototype
 
 ### Added
 - Product README and nine-agent taxonomy.
