@@ -43,7 +43,10 @@ resolver.define('listJsmIssues', async ({ payload }) => {
     return { ok: false, message: 'Jira search failed (' + response.status + '): ' + detail.slice(0, 500), issues: [] };
   }
   const body = await response.json();
-  const issues = (body.issues || []).map((issue) => ({
+  const categoryLabels = { database: 'Database', identity: 'Identity & Access', application: 'Application Performance', network: 'Network Connectivity', email: 'Email & Messaging', infrastructure: 'Infrastructure Capacity', security: 'Security', 'root-cause': 'Recurring Incidents & Root Cause', provisioning: 'Employee Onboarding & IT Provisioning' };
+  const issues = (body.issues || []).map((issue) => {
+    const categorySlug = inferCategory(issue);
+    return {
     issue_key: issue.key,
     summary: issue.fields?.summary || '(No summary)',
     description: toPlainText(issue.fields?.description),
@@ -53,9 +56,10 @@ resolver.define('listJsmIssues', async ({ payload }) => {
     project_key: issue.fields?.project?.key || projectKey || '',
     created: issue.fields?.created || null,
     reporter: issue.fields?.reporter?.displayName || 'Unknown',
-    category_slug: inferCategory(issue),
+    category_slug: categorySlug,
+    category: categoryLabels[categorySlug] || 'Unclassified',
     source: 'jira'
-  }));
+  }; });
   return { ok: true, count: issues.length, issues, projectKey: projectKey || null };
 });
 
