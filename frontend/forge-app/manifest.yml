@@ -1,0 +1,14 @@
+modules:
+  jiraServiceManagement:queuePage:
+    - key: itsm-intelligence-queue-page
+      resource: agent-workbench
+      title: ITSM Intelligence OS
+resources:
+  - key: agent-workbench
+    path: static/agent-workbench/build
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs26.x
+permissions:
+  scopes: []
