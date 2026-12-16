@@ -2,7 +2,12 @@ modules:
   jiraServiceManagement:queuePage:
     - key: itsm-intelligence-queue-page
       resource: agent-workbench
+      resolver:
+        function: resolver
       title: ITSM Intelligence OS
+  function:
+    - key: resolver
+      handler: index.handler
 resources:
   - key: agent-workbench
     path: static/agent-workbench/build
@@ -11,4 +16,5 @@ app:
   runtime:
     name: nodejs26.x
 permissions:
-  scopes: []
+  scopes:
+    - read:jira-work
